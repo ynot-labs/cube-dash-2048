@@ -4,7 +4,7 @@ High-speed 3D 2048 smash & merge skyway runner built with Three.js, TypeScript, 
 
 ## Play Online
 
-- **GitHub Pages**: https://achillesos.github.io/cube-dash-2048/
+- **GitHub Pages**: https://ynot-labs.github.io/cube-dash-2048/
 
 ## Controls
 
