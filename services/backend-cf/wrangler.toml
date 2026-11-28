@@ -1,0 +1,25 @@
+name = "cube-dash-2048-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-28"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+
+# D1 SQLite Database — replace database_id after running `wrangler d1 create cube-dash-2048-db`
+[[d1_databases]]
+binding = "DB"
+database_name = "cube-dash-2048-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# KV Namespace for edge-cached remote config (ad cooldowns, level multipliers, feature flags)
+[[kv_namespaces]]
+binding = "REMOTE_CONFIG_KV"
+id = "00000000000000000000000000000000"
+
+[vars]
+ENVIRONMENT = "production"
+ALLOWED_ORIGINS = "*"
+# Secrets MUST be provisioned via `wrangler secret put JWT_SECRET` and `wrangler secret put RUN_SIGNING_SALT`

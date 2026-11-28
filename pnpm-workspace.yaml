@@ -1,0 +1,9 @@
+packages:
+  - "packages/*"
+  - "apps/*"
+  - "services/*"
+
+allowBuilds:
+  esbuild: true
+  workerd: true
+  sharp: true

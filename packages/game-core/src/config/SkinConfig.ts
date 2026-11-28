@@ -1,0 +1,227 @@
+import {
+  AudioAssetSpec,
+  BiomeId,
+  BiomeVisualSpec,
+  IaaPlacementId,
+  IaaPlacementSpec,
+  SkinId,
+  SkinMaterialSpec,
+} from './GameConfigTypes.js';
+
+/**
+ * 4 Official Biomes:
+ * - CandleKingdom (Sunny Skyway / 晴空云道)
+ * - CeramicPalace (Sunset Breeze / 落日云海)
+ * - NordicWood (Emerald Isles / 翡翠浮岛)
+ * - NeonJelly (Twilight Neon / 星夜霓虹)
+ */
+export const BIOME_CONFIGS: Readonly<Record<BiomeId, BiomeVisualSpec>> = {
+  CandleKingdom: {
+    id: 'CandleKingdom',
+    nameKey: 'biome.CandleKingdom',
+    skyTopHex: '#4FC3F7',
+    skyBottomHex: '#E1F5FE',
+    fogHex: '#CBEFFF',
+    hemiSkyHex: '#FFFDF5',
+    hemiGroundHex: '#B8E1FF',
+    sunHex: '#FFF6DC',
+    sunIntensity: 1.45,
+    trackMainHex: '#F7FAFF',
+    trackStripeHex: '#DCEEFF',
+    trackNarrowHex: '#FFE4A3',
+    guardrailHex: '#FF9E44',
+    guardrailGlowHex: '#FFD166',
+    decorPrimaryHex: '#FFFFFF',
+    decorSecondaryHex: '#FF7B89',
+    decorAccentHex: '#FFD166',
+  },
+  CeramicPalace: {
+    id: 'CeramicPalace',
+    nameKey: 'biome.CeramicPalace',
+    skyTopHex: '#FF758C',
+    skyBottomHex: '#FFE0B5',
+    fogHex: '#FFD0B3',
+    hemiSkyHex: '#FFF2E6',
+    hemiGroundHex: '#C98FA8',
+    sunHex: '#FFD29E',
+    sunIntensity: 1.4,
+    trackMainHex: '#FFF7F2',
+    trackStripeHex: '#FBDED0',
+    trackNarrowHex: '#FFBC9A',
+    guardrailHex: '#E85D75',
+    guardrailGlowHex: '#FFCE73',
+    decorPrimaryHex: '#FFF3E8',
+    decorSecondaryHex: '#FF9A76',
+    decorAccentHex: '#8E6CD8',
+  },
+  NordicWood: {
+    id: 'NordicWood',
+    nameKey: 'biome.NordicWood',
+    skyTopHex: '#3EC6A8',
+    skyBottomHex: '#DDFBE9',
+    fogHex: '#C4F3DC',
+    hemiSkyHex: '#F4FFF8',
+    hemiGroundHex: '#7CC6A4',
+    sunHex: '#FFFBE0',
+    sunIntensity: 1.38,
+    trackMainHex: '#F4F1EA',
+    trackStripeHex: '#DFD6C7',
+    trackNarrowHex: '#C99B6B',
+    guardrailHex: '#25A875',
+    guardrailGlowHex: '#80FFDB',
+    decorPrimaryHex: '#52C48A',
+    decorSecondaryHex: '#E0B483',
+    decorAccentHex: '#F6F4EB',
+  },
+  NeonJelly: {
+    id: 'NeonJelly',
+    nameKey: 'biome.NeonJelly',
+    skyTopHex: '#121330',
+    skyBottomHex: '#35256B',
+    fogHex: '#251D52',
+    hemiSkyHex: '#B6B8FF',
+    hemiGroundHex: '#2E184F',
+    sunHex: '#E2D9FF',
+    sunIntensity: 1.35,
+    trackMainHex: '#1F2147',
+    trackStripeHex: '#2D3066',
+    trackNarrowHex: '#432B78',
+    guardrailHex: '#00F5D4',
+    guardrailGlowHex: '#FF4DFF',
+    decorPrimaryHex: '#6346B5',
+    decorSecondaryHex: '#00F5D4',
+    decorAccentHex: '#FF4D94',
+  },
+};
+
+/**
+ * 4 Official Tactile Cube Skins:
+ * Nintendo Jelly, Ceramic Glaze, Nordic Wood, Neon Cyber
+ */
+export const SKIN_CONFIGS: Readonly<Record<SkinId, SkinMaterialSpec>> = {
+  nintendo_jelly: {
+    id: 'nintendo_jelly',
+    nameKey: 'skin.nintendo_jelly.name',
+    descKey: 'skin.nintendo_jelly.desc',
+    unlockCostCrowns: 0,
+    roughness: 0.24,
+    metalness: 0.04,
+    clearcoat: 0.85,
+    clearcoatRoughness: 0.14,
+    emissiveIntensity: 0.08,
+    rimGlowStrength: 0.15,
+    woodGrainStrength: 0.0,
+    trialEligible: false,
+  },
+  ceramic_glaze: {
+    id: 'ceramic_glaze',
+    nameKey: 'skin.ceramic_glaze.name',
+    descKey: 'skin.ceramic_glaze.desc',
+    unlockCostCrowns: 450,
+    roughness: 0.12,
+    metalness: 0.12,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.06,
+    emissiveIntensity: 0.06,
+    rimGlowStrength: 0.25,
+    woodGrainStrength: 0.0,
+    trialEligible: true,
+  },
+  nordic_wood: {
+    id: 'nordic_wood',
+    nameKey: 'skin.nordic_wood.name',
+    descKey: 'skin.nordic_wood.desc',
+    unlockCostCrowns: 850,
+    roughness: 0.62,
+    metalness: 0.02,
+    clearcoat: 0.18,
+    clearcoatRoughness: 0.45,
+    emissiveIntensity: 0.03,
+    rimGlowStrength: 0.05,
+    woodGrainStrength: 0.32,
+    trialEligible: true,
+  },
+  neon_cyber: {
+    id: 'neon_cyber',
+    nameKey: 'skin.neon_cyber.name',
+    descKey: 'skin.neon_cyber.desc',
+    unlockCostCrowns: 1500,
+    roughness: 0.2,
+    metalness: 0.35,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.1,
+    emissiveIntensity: 0.42,
+    rimGlowStrength: 0.65,
+    woodGrainStrength: 0.0,
+    trialEligible: true,
+  },
+  royal_gold: {
+    id: 'royal_gold',
+    nameKey: 'skin.royal_gold.name',
+    descKey: 'skin.royal_gold.desc',
+    unlockCostCrowns: 0,
+    unlockMinScore: 50000,
+    roughness: 0.16,
+    metalness: 0.42,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.06,
+    emissiveIntensity: 0.16,
+    rimGlowStrength: 0.38,
+    woodGrainStrength: 0.0,
+    trialEligible: true,
+  },
+  cosmic_prism: {
+    id: 'cosmic_prism',
+    nameKey: 'skin.cosmic_prism.name',
+    descKey: 'skin.cosmic_prism.desc',
+    unlockCostCrowns: 0,
+    unlockMinScore: 150000,
+    roughness: 0.12,
+    metalness: 0.32,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.05,
+    emissiveIntensity: 0.46,
+    rimGlowStrength: 0.85,
+    woodGrainStrength: 0.0,
+    trialEligible: true,
+  },
+};
+
+export const SKIN_ORDER: readonly SkinId[] = [
+  'nintendo_jelly',
+  'ceramic_glaze',
+  'nordic_wood',
+  'neon_cyber',
+  'royal_gold',
+  'cosmic_prism',
+];
+
+/**
+ * Official 6 IAA Placements from Google Sheet: 4_IAA变现与埋点配置表.
+ */
+export const IAA_PLACEMENTS: Readonly<Record<IaaPlacementId, IaaPlacementSpec>> = {
+  RV_REVIVE: { id: 'RV_REVIVE', adType: 'rewarded', maxPerRun: 1, cooldownSec: 0 },
+  RV_START_2X: { id: 'RV_START_2X', adType: 'rewarded', maxPerRun: 1, cooldownSec: 0 },
+  RV_WIN_3X: { id: 'RV_WIN_3X', adType: 'rewarded', maxPerRun: 1, cooldownSec: 0 },
+  RV_SKIN_TRY: { id: 'RV_SKIN_TRY', adType: 'rewarded', maxPerRun: 1, cooldownSec: 0 },
+  IV_POST_RUN: { id: 'IV_POST_RUN', adType: 'interstitial', maxPerRun: 1, cooldownSec: 60 },
+  BN_LOBBY: { id: 'BN_LOBBY', adType: 'banner', maxPerRun: null, cooldownSec: 60 },
+};
+
+/**
+ * Official 12 Audio Specs from Google Sheet: 3_美术与音频资产清单.
+ */
+export const AUDIO_ASSET_MANIFEST: readonly AudioAssetSpec[] = [
+  { id: 'AUD_01', category: 'bgm', name: 'Main Loop (Marimba + Sub-Bass)', estimatedKb: 380, subpackage: 'sub2' },
+  { id: 'AUD_02', category: 'bgm', name: 'Fever Stem (Hi-hat + Starlight Arpeggio)', estimatedKb: 260, subpackage: 'sub2' },
+  { id: 'AUD_03', category: 'sfx', name: 'Core Merge (Pentatonic Marimba + 80Hz Sub)', estimatedKb: 85, subpackage: 'main' },
+  { id: 'AUD_04', category: 'sfx', name: 'Physical Knock (LEGO/Wood Clack + Thud)', estimatedKb: 70, subpackage: 'main' },
+  { id: 'AUD_05', category: 'sfx', name: 'Jump Pad Boing', estimatedKb: 28, subpackage: 'main' },
+  { id: 'AUD_06', category: 'sfx', name: 'Boost Pad Whoosh', estimatedKb: 30, subpackage: 'main' },
+  { id: 'AUD_07', category: 'sfx', name: 'Near-Miss Close Alert', estimatedKb: 25, subpackage: 'main' },
+  { id: 'AUD_08', category: 'sfx', name: 'Smash Knock-Off Bonus', estimatedKb: 32, subpackage: 'main' },
+  { id: 'AUD_09', category: 'sfx', name: 'Shield Break / Value Halve Crack', estimatedKb: 30, subpackage: 'main' },
+  { id: 'AUD_10', category: 'sfx', name: 'Finish Ramp Cheer & Confetti', estimatedKb: 35, subpackage: 'main' },
+  { id: 'AUD_11', category: 'sfx', name: 'Meta Upgrade Coin Ding', estimatedKb: 25, subpackage: 'main' },
+  { id: 'AUD_12', category: 'sfx', name: 'Milestone 2048/1M Victory Jingle', estimatedKb: 45, subpackage: 'main' },
+];

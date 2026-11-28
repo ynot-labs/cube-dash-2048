@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Cube Dash 2048: Smash &amp; Merge Runner</title>
+    <meta
+      name="description"
+      content="Cube Dash 2048: Smash & Merge Runner by PlayGod — High-speed 3D 2048 merge & smash skyway runner!"
+    />
+    <!-- Chunky Cartoon Arcade Display Fonts (with crisp offline fallback) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Lilita+One&display=swap"
+      rel="stylesheet"
+    />
+    <!-- CrazyGames SDK v3 (Synchronous in <head> per official CrazyGames SDK v3 docs) -->
+    <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Opening Key Art Splash Screen -->
+      <div id="splash-screen" class="splash-screen">
+        <img
+          src="./assets/splash-keyart.webp"
+          alt="Cube Dash 2048 Key Art"
+          class="splash-bg"
+        />
+        <div class="splash-vignette"></div>
+        <div class="splash-content">
+          <img
+            src="./assets/logo-title.png"
+            alt="Cube Dash 2048"
+            class="splash-logo"
+          />
+          <div class="splash-loader-wrap">
+            <div class="splash-loader-bar"><div id="splash-progress" class="splash-loader-fill"></div></div>
+            <div class="splash-studio-tag">by PLAYGOD</div>
+          </div>
+        </div>
+      </div>
+
+      <canvas id="game-canvas" aria-label="Cube Dash 2048 3D Stage"></canvas>
+
+      <!-- Overdrive Comic Speed-Lines & Fever Rainbow Border -->
+      <div id="fx-speedlines" class="fx-speedlines hidden"></div>
+      <div id="fx-fever-border" class="fx-fever-border hidden">
+        <div id="fever-crown-left" class="fever-crown fever-crown-left"></div>
+        <div id="fever-crown-right" class="fever-crown fever-crown-right"></div>
+      </div>
+
+      <!-- Floating Impact / Merge / SMASH! +15 Popups -->
+      <div id="popup-layer" class="popup-layer"></div>
+
+      <!-- Perf Telemetry Debug Chip -->
+      <div id="perf-chip" class="perf-chip hidden">
+        <span id="perf-fps">60 FPS</span>
+        <span>•</span>
+        <span id="perf-draws">0 DC</span>
+        <span>•</span>
+        <span id="perf-cubes">0 Cubes</span>
+      </div>
+
+      <!-- Gameplay HUD -->
+      <div id="gameplay-hud" class="hud hidden">
+        <div class="hud-top">
+          <button id="btn-pause" class="arcade-btn icon-btn" type="button" aria-label="Pause"></button>
+
+          <div class="stage-progress-card">
+            <div class="stage-progress-header">
+              <span id="hud-stage-label" class="stage-title">STAGE 1</span>
+              <span id="hud-biome-label" class="biome-tag">Sunny Skyway</span>
+              <span id="hud-goal-label" class="goal-tag">GOAL 128</span>
+            </div>
+            <div class="progress-track">
+              <div id="hud-progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="hud-stats-pills">
+            <div class="stat-pill crown-pill">
+              <span class="ico-slot" data-icon="crown"></span>
+              <span id="hud-run-crowns">0</span>
+            </div>
+            <div class="stat-pill score-pill">
+              <span class="ico-slot" data-icon="star"></span>
+              <span id="hud-run-score">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-mid">
+          <div id="hud-cube-badge" class="cube-value-badge">2</div>
+          <div id="hud-combo-wrap" class="combo-wrap hidden">
+            <div id="hud-combo-text" class="combo-text">COMBO ×2</div>
+            <div class="combo-bar"><div id="hud-combo-fill" class="combo-fill"></div></div>
+          </div>
+          <div id="hud-buffs" class="buff-row"></div>
+        </div>
+      </div>
+
+      <!-- Lobby Overlay -->
+      <div id="lobby-overlay" class="overlay lobby-overlay">
+        <div class="lobby-top-bar">
+          <div class="brand-chip">
+            <span class="brand-dot"></span>
+            <span id="lobby-studio">PlayGod</span>
+          </div>
+          <div class="lobby-top-right">
+            <div class="stat-pill crown-pill">
+              <span class="ico-slot" data-icon="crown"></span>
+              <span id="lobby-crowns">0</span>
+            </div>
+            <div class="stat-pill best-pill">
+              <span class="ico-slot" data-icon="cube"></span>
+              <span id="lobby-best-cube">2</span>
+            </div>
+            <button id="btn-settings" class="arcade-btn icon-btn" type="button" aria-label="Settings"></button>
+          </div>
+        </div>
+
+        <div class="lobby-hero">
+          <img
+            src="./assets/logo-title.png"
+            alt="Cube Dash 2048"
+            class="lobby-logo-img"
+          />
+          <div id="lobby-zh-banner" class="lobby-zh-banner hidden">方块冲冲2048 · 合体大冲撞</div>
+          <div id="lobby-stage-chip" class="stage-chip">STAGE 1 • Sunny Skyway</div>
+        </div>
+
+        <div class="lobby-actions">
+          <button id="btn-start-2x" class="arcade-btn boost-btn" type="button">
+            <span class="ico-slot" data-icon="bolt"></span>
+            <span id="lbl-start-2x">2× START + 10s MAGNET</span>
+            <span class="ad-mini-badge"><span class="ico-slot" data-icon="video"></span>AD</span>
+          </button>
+          <button id="btn-play" class="arcade-btn play-btn" type="button">
+            <span class="ico-slot" data-icon="play"></span>
+            <span id="lbl-play">PLAY STAGE 1</span>
+          </button>
+          <div id="lobby-drag-hint" class="drag-hint">Drag or A / D / ← → to steer</div>
+        </div>
+
+        <div class="lobby-bottom-nav">
+          <button id="btn-open-upgrades" class="nav-card nav-card-green" type="button">
+            <span class="nav-icon ico-slot" data-icon="upgrade"></span>
+            <span id="lbl-nav-upgrades">UPGRADES</span>
+          </button>
+          <button id="btn-open-skins" class="nav-card nav-card-pink" type="button">
+            <span class="nav-icon ico-slot" data-icon="palette"></span>
+            <span id="lbl-nav-skins">SKINS</span>
+          </button>
+          <button id="btn-open-leaderboard" class="nav-card nav-card-gold" type="button">
+            <span class="nav-icon ico-slot" data-icon="trophy"></span>
+            <span id="lbl-nav-leaderboard">LEAGUE</span>
+          </button>
+        </div>
+
+        <!-- CrazyGames Responsive Lobby Banner Slot (strictly hidden during active gameplay) -->
+        <div id="cg-banner-lobby" class="cg-banner-slot"></div>
+      </div>
+
+      <!-- Pause Modal -->
+      <div id="modal-pause" class="modal hidden">
+        <div class="modal-card">
+          <h2 id="pause-title" class="modal-title">PAUSED</h2>
+          <div class="modal-stack">
+            <button id="btn-resume" class="arcade-btn play-btn" type="button">RESUME</button>
+            <button id="btn-restart" class="arcade-btn secondary-btn" type="button">RESTART</button>
+            <button id="btn-pause-home" class="arcade-btn ghost-btn" type="button">HOME</button>
+          </div>
+          <div id="cg-banner-pause" class="cg-banner-slot"></div>
+        </div>
+      </div>
+
+      <!-- Result Modal (Victory / Fail + 3D Art Wordmark + RV_REVIVE / RV_WIN_3X) -->
+      <div id="modal-result" class="modal hidden">
+        <div class="modal-card result-card">
+          <img
+            id="result-wordmark"
+            src="./assets/stage-cleared-title.png"
+            alt="Result"
+            class="result-wordmark"
+          />
+          <h2 id="result-title" class="modal-title result-stage-tag">STAGE 1</h2>
+          <p id="result-subtitle" class="result-subtitle"></p>
+          <div class="result-grid">
+            <div class="result-stat">
+              <div id="lbl-res-cube" class="result-stat-lbl">FINAL CUBE</div>
+              <div id="res-cube-val" class="result-stat-val">2048</div>
+            </div>
+            <div class="result-stat">
+              <div id="lbl-res-mult" class="result-stat-lbl">RAMP BONUS</div>
+              <div id="res-mult-val" class="result-stat-val">×10</div>
+            </div>
+            <div class="result-stat">
+              <div id="lbl-res-crowns" class="result-stat-lbl">CROWNS EARNED</div>
+              <div id="res-crowns-val" class="result-stat-val">420</div>
+            </div>
+            <div class="result-stat">
+              <div id="lbl-res-combo" class="result-stat-lbl">MAX COMBO</div>
+              <div id="res-combo-val" class="result-stat-val">×8</div>
+            </div>
+          </div>
+
+          <div class="modal-stack">
+            <button id="btn-rv-revive" class="arcade-btn boost-btn hidden" type="button"></button>
+            <button id="btn-rv-claim3x" class="arcade-btn boost-btn hidden" type="button"></button>
+            <button id="btn-result-primary" class="arcade-btn play-btn" type="button">NEXT STAGE</button>
+            <button id="btn-result-home" class="arcade-btn ghost-btn" type="button">HOME</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upgrades Modal -->
+      <div id="modal-upgrades" class="modal hidden">
+        <div class="modal-card wide-card">
+          <div class="modal-header">
+            <h2 id="upgrades-title" class="modal-title">POWER UPGRADES</h2>
+            <div class="stat-pill crown-pill">
+              <span class="ico-slot" data-icon="crown"></span>
+              <span id="upgrades-crowns">0</span>
+            </div>
+          </div>
+          <div id="upgrades-list" class="upgrades-list"></div>
+          <button id="btn-close-upgrades" class="arcade-btn secondary-btn" type="button">CLOSE</button>
+        </div>
+      </div>
+
+      <!-- Skins Modal -->
+      <div id="modal-skins" class="modal hidden">
+        <div class="modal-card wide-card">
+          <div class="modal-header">
+            <h2 id="skins-title" class="modal-title">CUBE SKINS</h2>
+            <div class="stat-pill crown-pill">
+              <span class="ico-slot" data-icon="crown"></span>
+              <span id="skins-crowns">0</span>
+            </div>
+          </div>
+          <div id="skins-grid" class="skins-grid"></div>
+          <button id="btn-close-skins" class="arcade-btn secondary-btn" type="button">CLOSE</button>
+        </div>
+      </div>
+
+      <!-- Client-Side Trophy League Modal (100% Zero Backend!) -->
+      <div id="modal-leaderboard" class="modal hidden">
+        <div class="modal-card wide-card">
+          <div class="modal-header">
+            <h2 id="lb-title" class="modal-title">TROPHY LEAGUE</h2>
+            <div id="lb-tier-badge" class="league-pill">BRONZE</div>
+          </div>
+          <div id="lb-status" class="lb-status"></div>
+          <div id="lb-table-wrap" class="lb-table-wrap"></div>
+          <button id="btn-close-leaderboard" class="arcade-btn secondary-btn" type="button">CLOSE</button>
+        </div>
+      </div>
+
+      <!-- Settings Modal -->
+      <div id="modal-settings" class="modal hidden">
+        <div class="modal-card">
+          <h2 id="settings-title" class="modal-title">SETTINGS</h2>
+          <div class="settings-rows">
+            <div class="settings-row">
+              <span id="lbl-set-audio">Sound &amp; Music</span>
+              <button id="btn-toggle-audio" class="arcade-btn small-btn" type="button">ON</button>
+            </div>
+            <div class="settings-row">
+              <span id="lbl-set-lang">Language</span>
+              <button id="btn-toggle-lang" class="arcade-btn small-btn" type="button">English</button>
+            </div>
+            <div class="settings-row">
+              <span id="lbl-set-debug">Perf HUD (FPS / Draws)</span>
+              <button id="btn-toggle-debug" class="arcade-btn small-btn" type="button">OFF</button>
+            </div>
+          </div>
+          <div id="settings-adblock-note" class="adblock-note hidden"></div>
+          <button id="btn-close-settings" class="arcade-btn secondary-btn" type="button">CLOSE</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
