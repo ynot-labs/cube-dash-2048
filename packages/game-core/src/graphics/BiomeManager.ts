@@ -20,9 +20,15 @@ export class BiomeManager {
   private readonly sunTarget: THREE.Object3D;
   private readonly rimLight: THREE.DirectionalLight;
   private readonly fog: THREE.Fog;
+  private readonly realtimeShadowsEnabled: boolean;
   private envRenderTarget: THREE.WebGLRenderTarget | null = null;
 
-  constructor(scene: THREE.Scene, renderer?: THREE.WebGLRenderer) {
+  constructor(
+    scene: THREE.Scene,
+    renderer?: THREE.WebGLRenderer,
+    enableRealtimeShadows = true,
+  ) {
+    this.realtimeShadowsEnabled = enableRealtimeShadows;
     this.hemiLight = new THREE.HemisphereLight('#FFFDF5', '#9BD4FF', 1.05);
     this.hemiLight.position.set(0, 48, 0);
     scene.add(this.hemiLight);
@@ -33,16 +39,18 @@ export class BiomeManager {
     this.sunLight = new THREE.DirectionalLight('#FFF7E0', 1.75);
     this.sunLight.position.set(16, 34, -14);
     this.sunLight.target = this.sunTarget;
-    this.sunLight.castShadow = true;
-    this.sunLight.shadow.mapSize.width = 1024;
-    this.sunLight.shadow.mapSize.height = 1024;
-    this.sunLight.shadow.camera.near = 6;
-    this.sunLight.shadow.camera.far = 85;
-    this.sunLight.shadow.camera.left = -14;
-    this.sunLight.shadow.camera.right = 14;
-    this.sunLight.shadow.camera.top = 28;
-    this.sunLight.shadow.camera.bottom = -14;
-    this.sunLight.shadow.bias = -0.0008;
+    this.sunLight.castShadow = enableRealtimeShadows;
+    if (enableRealtimeShadows) {
+      this.sunLight.shadow.mapSize.width = 1024;
+      this.sunLight.shadow.mapSize.height = 1024;
+      this.sunLight.shadow.camera.near = 6;
+      this.sunLight.shadow.camera.far = 85;
+      this.sunLight.shadow.camera.left = -14;
+      this.sunLight.shadow.camera.right = 14;
+      this.sunLight.shadow.camera.top = 28;
+      this.sunLight.shadow.camera.bottom = -14;
+      this.sunLight.shadow.bias = -0.0008;
+    }
     scene.add(this.sunLight);
 
     this.rimLight = new THREE.DirectionalLight('#B8E4FF', 0.58);
@@ -65,6 +73,7 @@ export class BiomeManager {
 
   /** Keeps the crisp shadow frustum tightly centered around the player cube along Z. */
   public updateShadowFocus(playerZ: number): void {
+    if (!this.realtimeShadowsEnabled) return;
     const focusZ = playerZ + 10;
     this.sunTarget.position.set(0, 0, focusZ);
     this.sunLight.position.set(16, 34, focusZ - 16);

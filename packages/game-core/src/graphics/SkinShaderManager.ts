@@ -28,7 +28,7 @@ export class SkinShaderManager {
   private currentSkinId: SkinId = 'nintendo_jelly';
   private readonly atlasCache = new Map<SkinId, THREE.CanvasTexture>();
   private worldTextures: WorldTexturePack | null = null;
-  private instancedMaterial: THREE.MeshPhysicalMaterial | null = null;
+  private instancedMaterial: THREE.MeshStandardMaterial | THREE.MeshPhysicalMaterial | null = null;
   private playerMaterial: THREE.MeshPhysicalMaterial | null = null;
   private finishGateMaterial: THREE.MeshPhysicalMaterial | null = null;
   private finishGateAtlasTex: THREE.CanvasTexture | null = null;
@@ -186,22 +186,34 @@ export class SkinShaderManager {
     tex.needsUpdate = true;
   }
 
-  public getInstancedCubeMaterial(): THREE.MeshPhysicalMaterial {
+  public getInstancedCubeMaterial(isMobile = false): THREE.MeshStandardMaterial {
     if (this.instancedMaterial) return this.instancedMaterial;
     const spec = SKIN_CONFIGS[this.currentSkinId];
     const atlas = this.getOrCreateAtlas(this.currentSkinId);
 
-    const mat = new THREE.MeshPhysicalMaterial({
-      map: atlas,
-      roughness: spec.roughness,
-      metalness: spec.metalness,
-      clearcoat: spec.clearcoat,
-      clearcoatRoughness: spec.clearcoatRoughness,
-      envMapIntensity: 1.25,
-      emissive: new THREE.Color('#ffffff'),
-      emissiveIntensity: spec.emissiveIntensity,
-      emissiveMap: atlas,
-    });
+    // On mobile, track cubes use MeshStandardMaterial (retains FULL Studio IBL reflection, glossy atlas highlights & rim glow
+    // while avoiding the expensive 2nd-lobe Clearcoat fragment pass); Hero player cube ALWAYS keeps full MeshPhysicalMaterial!
+    const mat = isMobile
+      ? new THREE.MeshStandardMaterial({
+          map: atlas,
+          roughness: Math.max(0.14, spec.roughness * 0.9),
+          metalness: spec.metalness,
+          envMapIntensity: 1.32,
+          emissive: new THREE.Color('#ffffff'),
+          emissiveIntensity: spec.emissiveIntensity + 0.03,
+          emissiveMap: atlas,
+        })
+      : new THREE.MeshPhysicalMaterial({
+          map: atlas,
+          roughness: spec.roughness,
+          metalness: spec.metalness,
+          clearcoat: spec.clearcoat,
+          clearcoatRoughness: spec.clearcoatRoughness,
+          envMapIntensity: 1.25,
+          emissive: new THREE.Color('#ffffff'),
+          emissiveIntensity: spec.emissiveIntensity,
+          emissiveMap: atlas,
+        });
 
     const uniformsRef = this.instancedUniforms;
     mat.onBeforeCompile = (shader) => {
@@ -340,8 +352,10 @@ export class SkinShaderManager {
       mat.emissiveMap = atlas;
       mat.roughness = mat === this.playerMaterial ? spec.roughness * 0.85 : spec.roughness;
       mat.metalness = spec.metalness;
-      mat.clearcoat = spec.clearcoat;
-      mat.clearcoatRoughness = spec.clearcoatRoughness;
+      if (mat instanceof THREE.MeshPhysicalMaterial) {
+        mat.clearcoat = spec.clearcoat;
+        mat.clearcoatRoughness = spec.clearcoatRoughness;
+      }
       mat.emissiveIntensity =
         mat === this.playerMaterial ? spec.emissiveIntensity + 0.07 : spec.emissiveIntensity;
       mat.needsUpdate = true;

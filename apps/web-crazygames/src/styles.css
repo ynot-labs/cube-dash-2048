@@ -178,18 +178,28 @@ body,
   }
 }
 
-/* Fever Rainbow HUD Border & Floating Golden Crowns */
+/* Fever Rainbow HUD Border & Floating Golden Crowns (pure GPU compositor animation — zero hue-rotate repaint!) */
 .fx-fever-border {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 7;
   border: 9px solid transparent;
-  background: linear-gradient(120deg, #ff4757, #ffd166, #06d6a0, #2896ff, #9b51e0, #ff4d94) border-box;
+  background: linear-gradient(120deg, #ff4757, #ffd166, #06d6a0, #2896ff, #9b51e0, #ff4d94, #ff4757) border-box;
   -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  animation: rainbowShift 1.1s linear infinite;
+  will-change: opacity;
+  animation: rainbowPulse 0.85s ease-in-out infinite alternate;
+}
+
+@keyframes rainbowPulse {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .fever-crown {
@@ -246,7 +256,6 @@ body,
   left: 50%;
   top: 38%;
   transform: translate(-50%, -50%) rotate(var(--tilt, 0deg));
-  filter: drop-shadow(0 10px 18px rgba(14, 20, 52, 0.45));
   will-change: transform, opacity;
   animation: popupComicPop 0.92s cubic-bezier(0.18, 0.95, 0.28, 1.12) forwards;
 }
@@ -261,19 +270,18 @@ body,
   animation: popupEpicPop 1.1s cubic-bezier(0.16, 1.02, 0.28, 1.15) forwards;
 }
 
-.floating-popup .art-text-svg {
+.floating-popup .art-text-canvas {
   display: block;
   width: auto;
-  height: clamp(58px, 8.6vw, 90px);
+  height: clamp(60px, 8.8vw, 92px);
   max-width: 92vw;
-  overflow: visible;
 }
 
-.floating-popup.popup-fever .art-text-svg,
-.floating-popup.popup-milestone .art-text-svg,
-.floating-popup.popup-overdrive .art-text-svg,
-.floating-popup.popup-ramp .art-text-svg {
-  height: clamp(72px, 10.5vw, 108px);
+.floating-popup.popup-fever .art-text-canvas,
+.floating-popup.popup-milestone .art-text-canvas,
+.floating-popup.popup-overdrive .art-text-canvas,
+.floating-popup.popup-ramp .art-text-canvas {
+  height: clamp(74px, 10.6vw, 110px);
 }
 
 @keyframes popupComicPop {
@@ -552,10 +560,12 @@ body,
 
 .progress-fill {
   height: 100%;
-  width: 0%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
   background: linear-gradient(90deg, #ff8c32, #ffd166, #32e27d);
   border-radius: var(--radius-pill);
-  transition: width 0.08s linear;
 }
 
 .hud-stats-pills {
@@ -593,14 +603,12 @@ body,
   display: flex;
   align-items: center;
   justify-content: center;
-  filter: drop-shadow(0 6px 10px rgba(20, 29, 66, 0.45));
 }
 
-.combo-text .art-text-svg {
+.combo-text .art-text-canvas {
   display: block;
   width: auto;
   height: clamp(46px, 6.2vw, 62px);
-  overflow: visible;
 }
 
 .combo-text.combo-bump {
@@ -631,6 +639,9 @@ body,
 .combo-fill {
   height: 100%;
   width: 100%;
+  transform-origin: left center;
+  transform: scaleX(1);
+  will-change: transform;
   background: linear-gradient(90deg, #38bdf8, #ffd166, #ff4d94);
 }
 
@@ -687,7 +698,7 @@ body,
 }
 
 .brand-chip {
-  background: rgba(20, 29, 66, 0.82);
+  background: rgba(20, 29, 66, 0.9);
   border: 2.5px solid rgba(255, 255, 255, 0.45);
   color: #ffffff;
   font-size: 12px;
@@ -697,7 +708,6 @@ body,
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  backdrop-filter: blur(8px);
 }
 
 .brand-dot {

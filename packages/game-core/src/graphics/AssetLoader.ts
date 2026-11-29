@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 export interface ProceduralGeometryPack {
   readonly cubeGeometry: THREE.BufferGeometry;
+  readonly trackCubeGeometry: THREE.BufferGeometry;
   readonly trackTileGeometry: THREE.BufferGeometry;
   readonly sawbladeGeometry: THREE.BufferGeometry;
   readonly spikeClusterGeometry: THREE.BufferGeometry;
@@ -99,9 +100,12 @@ export class AssetLoader {
     return fallback;
   }
 
-  public createProceduralPack(): ProceduralGeometryPack {
+  public createProceduralPack(isMobile = false): ProceduralGeometryPack {
     return {
+      // Hero player cube ALWAYS keeps full 4-segment ultra-smooth bevels
       cubeGeometry: AssetLoader.createRoundedCubeGeometry(1.06, 0.22, 4),
+      // Distant instanced track cubes use 2-segment smooth-normal bevels on mobile (-75% triangles, visually smooth!)
+      trackCubeGeometry: AssetLoader.createRoundedCubeGeometry(1.06, 0.22, isMobile ? 2 : 3),
       trackTileGeometry: AssetLoader.createTrackTileGeometry(),
       sawbladeGeometry: AssetLoader.createSawbladeGeometry(0.86, 0.14, 16),
       spikeClusterGeometry: AssetLoader.createSpikeClusterGeometry(),

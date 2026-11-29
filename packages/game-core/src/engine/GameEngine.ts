@@ -906,9 +906,11 @@ export class GameEngine {
     this.runCrowns += crownGain;
     this.runScore += this.playerNum + transition.combo * 25;
 
-    // Tactile Juice: 3-axis spring pop + 22ms hit-stop + contact white starburst
+    // Tactile Juice: 3-axis spring pop + FPS-adaptive hit-stop + contact starburst
     this.spring.triggerMergePop(transition.currentPhase === 'fever' ? 1.45 : 1.05);
-    this.spring.triggerHitStop(22);
+    if (this.renderer.telemetry.fps >= 48) {
+      this.spring.triggerHitStop(22);
+    }
     this.renderer.addCameraShake(transition.currentPhase === 'fever' ? 0.22 : 0.12);
     this.renderer.spawnStarburst(
       (this.playerX + cube.x) * 0.5,
@@ -974,7 +976,9 @@ export class GameEngine {
 
     this.audio.playKnock(massRatio);
     this.spring.triggerImpactSquash(Math.min(1.35, 0.8 + 0.3 / Math.max(0.5, massRatio)));
-    this.spring.triggerHitStop(19);
+    if (this.renderer.telemetry.fps >= 50) {
+      this.spring.triggerHitStop(19);
+    }
     this.renderer.addCameraShake(0.14);
     this.renderer.spawnStarburst(
       (this.playerX + cube.x) * 0.5,

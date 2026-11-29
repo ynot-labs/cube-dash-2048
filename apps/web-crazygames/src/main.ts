@@ -20,7 +20,11 @@ import {
   SkinId,
 } from '@playgod/game-core';
 import { CrazyGamesAdapter } from './platform/CrazyGamesAdapter.js';
-import { ArtTextStyleVariant, renderArtTextSvg } from './ui/artText.js';
+import {
+  ArtTextStyleVariant,
+  createArtTextElement,
+  prewarmArtTextCache,
+} from './ui/artText.js';
 import { ICONS } from './ui/icons.js';
 
 interface LeagueRival {
@@ -55,6 +59,18 @@ class CubeDashWebApp {
   private lastPointerX = 0;
   private lastComboArtKey = '';
   private popupSlotIndex = 0;
+  // Zero-reflow HUD dirty-check cache
+  private hudCache = {
+    stage: '',
+    biome: '',
+    goal: '',
+    crowns: -1,
+    score: -1,
+    cube: '',
+    buffs: '',
+    speedlines: false,
+    feverBorder: false,
+  };
 
   constructor() {
     this.canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
@@ -114,6 +130,9 @@ class CubeDashWebApp {
     this.applyLocalizedTexts();
     this.refreshLobbyUi(initialSave);
     this.engine.startLoop();
+    if (typeof document !== 'undefined' && 'fonts' in document) {
+      void document.fonts.ready.then(() => prewarmArtTextCache());
+    }
 
     this.setSplashProgress(100);
     this.platform.loadingStop();
@@ -443,18 +462,40 @@ class CubeDashWebApp {
 
   private renderHud(snap: HudSnapshot): void {
     const isZh = this.i18n.getLocale() === 'ZH-CN';
-    this.setText('hud-stage-label', this.i18n.t('lobby.stage', { stage: snap.stageId }));
-    this.setText('hud-biome-label', isZh ? snap.biomeNameZh : snap.biomeNameEn);
-    this.setText(
-      'hud-goal-label',
-      this.i18n.t('hud.target', { num: formatCubeNumber(snap.recommendedNum) }),
-    );
-    const fill = document.getElementById('hud-progress-fill');
-    if (fill) fill.style.width = `${snap.progressPct.toFixed(1)}%`;
+    const stageStr = this.i18n.t('lobby.stage', { stage: snap.stageId });
+    const biomeStr = isZh ? snap.biomeNameZh : snap.biomeNameEn;
+    const goalStr = this.i18n.t('hud.target', { num: formatCubeNumber(snap.recommendedNum) });
 
-    this.setText('hud-run-crowns', String(snap.runCrowns));
-    this.setText('hud-run-score', String(snap.score));
-    this.setText('hud-cube-badge', snap.playerNumLabel);
+    if (stageStr !== this.hudCache.stage) {
+      this.hudCache.stage = stageStr;
+      this.setText('hud-stage-label', stageStr);
+    }
+    if (biomeStr !== this.hudCache.biome) {
+      this.hudCache.biome = biomeStr;
+      this.setText('hud-biome-label', biomeStr);
+    }
+    if (goalStr !== this.hudCache.goal) {
+      this.hudCache.goal = goalStr;
+      this.setText('hud-goal-label', goalStr);
+    }
+
+    const fill = document.getElementById('hud-progress-fill');
+    if (fill) {
+      fill.style.transform = `scaleX(${(Math.min(100, Math.max(0, snap.progressPct)) / 100).toFixed(4)})`;
+    }
+
+    if (snap.runCrowns !== this.hudCache.crowns) {
+      this.hudCache.crowns = snap.runCrowns;
+      this.setText('hud-run-crowns', String(snap.runCrowns));
+    }
+    if (snap.score !== this.hudCache.score) {
+      this.hudCache.score = snap.score;
+      this.setText('hud-run-score', String(snap.score));
+    }
+    if (snap.playerNumLabel !== this.hudCache.cube) {
+      this.hudCache.cube = snap.playerNumLabel;
+      this.setText('hud-cube-badge', snap.playerNumLabel);
+    }
 
     const comboWrap = document.getElementById('hud-combo-wrap');
     if (comboWrap) {
@@ -477,40 +518,45 @@ class CubeDashWebApp {
           this.lastComboArtKey = artKey;
           const comboEl = document.getElementById('hud-combo-text');
           if (comboEl) {
-            comboEl.innerHTML = renderArtTextSvg(label, variant, { compact: true, fontSize: 38 });
+            comboEl.replaceChildren(
+              createArtTextElement(label, variant, { compact: true, fontSize: 38 }),
+            );
             comboEl.classList.remove('combo-bump');
-            void comboEl.offsetWidth;
-            comboEl.classList.add('combo-bump');
+            requestAnimationFrame(() => comboEl.classList.add('combo-bump'));
           }
         }
         const comboFill = document.getElementById('hud-combo-fill');
-        if (comboFill) comboFill.style.width = `${snap.comboDecayPct.toFixed(0)}%`;
+        if (comboFill) {
+          comboFill.style.transform = `scaleX(${(Math.min(100, Math.max(0, snap.comboDecayPct)) / 100).toFixed(3)})`;
+        }
       } else {
         this.lastComboArtKey = '';
       }
     }
 
     const activePlay = snap.state === 'playing' || snap.state === 'finish_ramp';
-    document
-      .getElementById('fx-speedlines')
-      ?.classList.toggle(
-        'hidden',
-        !activePlay || (snap.comboPhase !== 'overdrive' && snap.comboPhase !== 'fever'),
-      );
-    document
-      .getElementById('fx-fever-border')
-      ?.classList.toggle('hidden', !activePlay || snap.comboPhase !== 'fever');
+    const showSpeed = activePlay && (snap.comboPhase === 'overdrive' || snap.comboPhase === 'fever');
+    const showFever = activePlay && snap.comboPhase === 'fever';
+    if (showSpeed !== this.hudCache.speedlines) {
+      this.hudCache.speedlines = showSpeed;
+      document.getElementById('fx-speedlines')?.classList.toggle('hidden', !showSpeed);
+    }
+    if (showFever !== this.hudCache.feverBorder) {
+      this.hudCache.feverBorder = showFever;
+      document.getElementById('fx-fever-border')?.classList.toggle('hidden', !showFever);
+    }
 
-    const buffsEl = document.getElementById('hud-buffs');
-    if (buffsEl) {
-      let html = '';
-      if (snap.shieldRemainingSec > 0) {
-        html += `<span class="buff-badge">${ICONS.shield} ${snap.shieldRemainingSec.toFixed(1)}s</span>`;
-      }
-      if (snap.startMagnetRemainingSec > 0) {
-        html += `<span class="buff-badge">${ICONS.magnet} ${snap.startMagnetRemainingSec.toFixed(1)}s</span>`;
-      }
-      buffsEl.innerHTML = html;
+    let buffsHtml = '';
+    if (snap.shieldRemainingSec > 0) {
+      buffsHtml += `<span class="buff-badge">${ICONS.shield} ${snap.shieldRemainingSec.toFixed(1)}s</span>`;
+    }
+    if (snap.startMagnetRemainingSec > 0) {
+      buffsHtml += `<span class="buff-badge">${ICONS.magnet} ${snap.startMagnetRemainingSec.toFixed(1)}s</span>`;
+    }
+    if (buffsHtml !== this.hudCache.buffs) {
+      this.hudCache.buffs = buffsHtml;
+      const buffsEl = document.getElementById('hud-buffs');
+      if (buffsEl) buffsEl.innerHTML = buffsHtml;
     }
 
     if (this.debugPerfVisible) {
@@ -523,11 +569,17 @@ class CubeDashWebApp {
   private spawnFloatingPopup(popup: FloatingPopupEvent): void {
     const layer = document.getElementById('popup-layer');
     if (!layer) return;
+    // Cap active floating popups to 5 so rapid domino chain smashes never overload mobile compositing
+    while (layer.childElementCount >= 5) {
+      layer.firstElementChild?.remove();
+    }
     const el = document.createElement('div');
     el.className = `floating-popup popup-${popup.kind}`;
-    el.innerHTML = renderArtTextSvg(popup.text, popup.kind, {
-      customTintHex: popup.colorHex,
-    });
+    el.appendChild(
+      createArtTextElement(popup.text, popup.kind, {
+        customTintHex: popup.colorHex,
+      }),
+    );
 
     // Stagger slots so rapid consecutive popups (e.g. double SMASH!) fan out cleanly without overlapping
     const slots = [
