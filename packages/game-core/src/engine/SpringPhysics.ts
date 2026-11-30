@@ -61,13 +61,12 @@ export class SpringPhysics {
     this.hitFlash = 1.0;
   }
 
-  /** Trigger impact squash on physical collision with a different-number cube. */
+  /** Trigger impact squash on physical collision with a different-number cube (NO player white flash!). */
   public triggerImpactSquash(intensity = 1.0): void {
     const clamped = Math.min(1.6, Math.max(0.4, intensity));
     this.velX += 5.4 * clamped;
     this.velY -= 6.2 * clamped;
     this.velZ -= 4.8 * clamped;
-    this.hitFlash = Math.min(1.0, 0.75 * clamped);
   }
 
   /** Trigger upward stretch on Jump Pad takeoff. */

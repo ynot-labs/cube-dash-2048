@@ -48,7 +48,11 @@ describe('PlayGod Cube Dash 2048 — Core Engine Iron Rules', () => {
     expect(sp.consumeHitStop(0.005)).toBe(true);
     expect(sp.consumeHitStop(0.005)).toBe(false);
 
+    sp.triggerImpactSquash(1.3);
+    expect(sp.hitFlash).toBe(0);
+
     sp.triggerMergePop(1.4);
+    expect(sp.hitFlash).toBe(1);
     for (let i = 0; i < 120; i++) {
       sp.step(1 / 60, 100); // extreme lateral velocity
       expect(Math.abs(sp.bankAngle)).toBeLessThanOrEqual(SpringPhysics.MAX_BANK_RAD + 1e-6);
